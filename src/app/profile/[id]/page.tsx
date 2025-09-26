@@ -1,12 +1,20 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React, { use, useEffect } from "react";
+import React, { useEffect } from "react";
+
+interface UserData {
+  user: {
+    id: string;
+    name: string;
+    email: string;
+  };
+}
 
 const ProfilePage = () => {
   const router = useRouter();
-  const [userData, setUserData] = React.useState<any>("Nothing");
+  const [userData, setUserData] = React.useState<UserData | null>(null);
+  const [loading, setLoading] = React.useState(true);
 
   const handleLogout = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,6 +41,8 @@ const ProfilePage = () => {
         setUserData(data);
       } catch (err) {
         console.error(err);
+      } finally {
+        setLoading(false);
       }
     }
 
@@ -42,12 +52,17 @@ const ProfilePage = () => {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center">
       <h1>Profile Page</h1>
-      {userData === "Nothing" ? 
-      (<p>No user data fetched yet.</p> ) : 
-      (<div>
-        {userData.user.id}
-      </div>)
-      }
+      {loading ? (
+        <p>Loading user data...</p>
+      ) : !userData ? (
+        <p>No user data available.</p>
+      ) : (
+        <div>
+          <p>User ID: {userData.user?.id}</p>
+          <p>Name: {userData.user?.name}</p>
+          <p>Email: {userData.user?.email}</p>
+        </div>
+      )}
       <form onSubmit={handleLogout}>
         <button
           type="submit"

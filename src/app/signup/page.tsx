@@ -20,8 +20,9 @@ function Signup() {
             console.log(response.data);
             toast.success(response.data.message);
             router.push('/login');
-        } catch (err: any) {
-            toast.error(err.message);
+        } catch (err: unknown) {
+            const error = err as { message?: string };
+            toast.error(error.message || 'Signup failed');
         }
     }
 

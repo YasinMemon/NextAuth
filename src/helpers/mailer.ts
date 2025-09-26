@@ -2,7 +2,13 @@ import User from "@/models/userModel.js"
 import bcrypt from "bcryptjs"
 import nodemailer from "nodemailer"
 
-const sendEmail = async ({email, emailType, userId} : any) => {
+interface EmailOptions {
+    email: string;
+    emailType: "VERIFY" | "RESET";
+    userId: string;
+}
+
+const sendEmail = async ({email, emailType, userId}: EmailOptions) => {
     try {
         const hashedToken = await bcrypt.hash(userId.toString(), 10)
         if (emailType === "VERIFY") {
@@ -18,7 +24,7 @@ const sendEmail = async ({email, emailType, userId} : any) => {
         }
 
         // Looking to send emails in production? Check out our Email API/SMTP product!
-        var transport = nodemailer.createTransport({
+        const transport = nodemailer.createTransport({
         host: "sandbox.smtp.mailtrap.io",
         port: 2525,
         auth: {
@@ -36,8 +42,9 @@ const sendEmail = async ({email, emailType, userId} : any) => {
 
         const mailResponse = await transport.sendMail(mailOptions)
         return mailResponse
-    } catch (err: any) {
-        throw new Error(err.message)
+    } catch (err: unknown) {
+        const error = err as { message?: string };
+        throw new Error(error.message || 'Email sending failed')
     }
 }
 

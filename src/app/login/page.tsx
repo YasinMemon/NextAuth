@@ -22,8 +22,9 @@ function Login() {
             toast.success(response.data.message);
             router.push('/profile');
             setIsLoading(false);
-        } catch (err: any) {
-            toast.error(err.message);
+        } catch (err: unknown) {
+            const error = err as { message?: string };
+            toast.error(error.message || 'Login failed');
         } finally {
             setIsLoading(false);
         }
@@ -60,7 +61,7 @@ function Login() {
         <button  type="submit" className='signup-button mt-4 ring-1 ring-white rounded-md text-center px-4 py-1 cursor-pointer mx-auto' >{isLoading ? 'Loading...' : 'Login'}</button>
         </div>
       <div className='text-center mt-8'>
-        <p className='text-white'>Don't have an account? <Link href="/signup" className='text-blue-500'>Signup</Link></p>
+        <p className='text-white'>Don&apos;t have an account? <Link href="/signup" className='text-blue-500'>Signup</Link></p>
       </div>
       </form>
     </div>

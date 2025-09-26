@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
                 email: user?.email,
             }
         }, { status: 200 });
-    } catch (err) {
+    } catch {
         return NextResponse.json({ message: 'Error fetching user' }, { status: 500 });  
     }
 }

@@ -60,10 +60,11 @@ export async function POST(request: NextRequest) {
             success: true
         }, { status: 200 });
 
-    } catch (err: any) {
+    } catch (err: unknown) {
         console.error("Email verification error:", err);
+        const error = err as { message?: string };
         return NextResponse.json({ 
-            error: err.message || "Internal server error" 
+            error: error.message || "Internal server error" 
         }, { status: 500 });
     }
 }

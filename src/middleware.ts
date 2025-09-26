@@ -11,7 +11,7 @@ export function middleware(request: NextRequest) {
     try {
       const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as { id: string }
       return NextResponse.redirect(new URL(`/profile/${decoded.id}`, request.url))
-    } catch (err) {
+    } catch {
       // ❌ Token invalid → delete cookie + let user access login/signup
       const res = NextResponse.next()
       res.cookies.delete('token')

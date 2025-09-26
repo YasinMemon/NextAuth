@@ -57,11 +57,12 @@ export async function POST(request: NextRequest) {
             }, 
         });
         
-    } catch (error: any) {
+    } catch (error: unknown) {
         console.error('Signup error:', error);
         
         // Handle specific MongoDB errors
-        if (error.code === 11000) {
+        const mongoError = error as { code?: number; message?: string };
+        if (mongoError.code === 11000) {
             return NextResponse.json({ 
                 message: 'Email already exists', 
                 success: false 
@@ -69,7 +70,7 @@ export async function POST(request: NextRequest) {
         }
         
         return NextResponse.json({ 
-            message: error.message || 'Internal server error',
+            message: mongoError.message || 'Internal server error',
             success: false 
         }, { status: 500 });
     }

@@ -1,7 +1,7 @@
 "use client"
 import axios from "axios"
 import Link from "next/link"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 
 const VerifyEmail = () => {
     const [token, setToken] = useState("")
@@ -10,7 +10,7 @@ const VerifyEmail = () => {
     const [verified, setVerified] = useState(false)
     const [loading, setLoading] = useState(false)
 
-    const verifyUserEmail = async () => {
+    const verifyUserEmail = useCallback(async () => {
         try {
             setLoading(true)
             const res = await axios.post("/api/users/verifyemail", { 
@@ -22,14 +22,15 @@ const VerifyEmail = () => {
                 setVerified(true)
                 setError("")
             }
-        } catch (err: any) {
-            const errorMessage = err.response?.data?.error || err.message
+        } catch (err: unknown) {
+            const error = err as { response?: { data?: { error?: string } }; message?: string };
+            const errorMessage = error.response?.data?.error || error.message || 'Verification failed';
             setError(errorMessage)
             console.error(err)
         } finally {
             setLoading(false)
         }
-    }
+    }, [token, userId])
 
     useEffect(() => {
         const urlParams = new URLSearchParams(window.location.search)
@@ -46,7 +47,7 @@ const VerifyEmail = () => {
         if (token.length > 0 && userId.length > 0) {
             verifyUserEmail()
         }
-    }, [token, userId])
+    }, [token, userId, verifyUserEmail])
 
     return <div className="flex flex-col items-center justify-center min-h-screen p-4">
         <h1 className="text-2xl font-bold mb-4">Verify Your Email</h1>
