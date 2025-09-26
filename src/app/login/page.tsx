@@ -1,0 +1,70 @@
+"use client"
+import axios from 'axios';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation'; 
+import React from 'react'
+import toast from 'react-hot-toast';
+
+function Login() {
+    const router = useRouter();
+    const [user, setUser] = React.useState({
+        email: '',
+        password: ''
+    });
+    const [isLoading, setIsLoading] = React.useState(false);
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setIsLoading(true);
+        try {
+            const response = await axios.post('/api/users/login', user);
+            console.log(response.data);
+            toast.success(response.data.message);
+            router.push('/profile');
+            setIsLoading(false);
+        } catch (err: any) {
+            toast.error(err.message);
+        } finally {
+            setIsLoading(false);
+        }
+    }
+
+  return (
+    <div className='signup-container flex min-h-screen flex-col min-w-screen items-center justify-center'>
+      <form onSubmit={handleSubmit} action="" className='signup-form ring-1 ring-white rounded-md shadow-lg shadow-zinc-50 p-6 flex flex-col bg-black/30'>
+        <div className='mt-4' >
+        <label htmlFor="email">Email:</label>
+        <br />
+        <input
+         className='signup-input mt-0.5 ring-1 ring-white rounded-md'
+         onChange={(e) => setUser({ ...user, email: e.target.value })}
+         type="email"
+         id="email"
+         name="email"
+         required
+        />
+        </div>
+        <div className='mt-4'>
+        <label htmlFor="password">Password:</label>
+        <br />
+        <input
+         className='signup-input mt-0.5 ring-1 ring-white rounded-md'
+         onChange={(e) => setUser({ ...user, password: e.target.value })}
+         type="password"
+         id="password"
+         name="password"
+         required
+        />
+        </div>
+        <div className='text-center' >
+        <button  type="submit" className='signup-button mt-4 ring-1 ring-white rounded-md text-center px-4 py-1 cursor-pointer mx-auto' >{isLoading ? 'Loading...' : 'Login'}</button>
+        </div>
+      <div className='text-center mt-8'>
+        <p className='text-white'>Don't have an account? <Link href="/signup" className='text-blue-500'>Signup</Link></p>
+      </div>
+      </form>
+    </div>
+  )
+}
+
+export default Login;
